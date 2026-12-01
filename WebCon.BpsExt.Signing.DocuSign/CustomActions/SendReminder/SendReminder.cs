@@ -14,15 +14,13 @@ namespace WebCon.BpsExt.Signing.DocuSign.CustomActions.SendReminder
         {
             try
             {
-                var envelopeId = args.Context.CurrentDocument.Fields.GetByID(Configuration.EnvelopeSettings.EnvelopeGUIDFieldId).GetValue().ToString();
-                _logger.AppendLine($"Sending reminder to recipients of envelope: {envelopeId}");
-                var helper = ApiHelper.Create(Configuration.ApiSettings, args.Context);
-                await helper.ResendEnvelopeAsync(envelopeId);
+                var envelopeId = DataHelper.GetRequiredFieldValue(args.Context, Configuration.EnvelopeSettings.EnvelopeGUIDFieldId);
+                await ResendEnvelopeAsync(envelopeId, args.Context);
             }
             catch (Exception ex)
             {
                 _logger.AppendLine(ex.ToString());
-                args.Message = ex.Message;
+                args.Message = ApiHelper.GetErrorMessage(ex);
                 args.HasErrors = true;
             }
             finally
@@ -30,6 +28,13 @@ namespace WebCon.BpsExt.Signing.DocuSign.CustomActions.SendReminder
                 args.LogMessage = _logger.ToString();
                 args.Context.PluginLogger.AppendInfo(_logger.ToString());
             }
+        }
+
+        private async Task ResendEnvelopeAsync(string envelopeId, ActionContextInfo context)
+        {
+            _logger.AppendLine($"Sending reminder to recipients of envelope: {envelopeId}");
+            var helper = ApiHelper.Create(Configuration.ApiSettings, context);
+            await helper.ResendEnvelopeAsync(envelopeId);
         }
     }
 }

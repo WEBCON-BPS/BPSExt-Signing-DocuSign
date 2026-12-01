@@ -6,16 +6,18 @@
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>WebCon.BpsExt.Signing.DocuSign</RootNamespace>
     <AssemblyName>WebCon.BpsExt.Signing.DocuSign</AssemblyName>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <SignAssembly>true</SignAssembly>
     <AssemblyOriginatorKeyFile>temporary_key.snk</AssemblyOriginatorKeyFile>
-	<CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
-	  <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-	  <EnableDefaultItems>false</EnableDefaultItems>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EnableDefaultItems>false</EnableDefaultItems>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="CustomActions\CheckAllDocumentsStatus\CheckAllDocumentsStatus.cs" />
     <Compile Include="CustomActions\CheckAllDocumentsStatus\CheckAllDocumentsStatusConfig.cs" />
+    <Compile Include="CustomActions\CheckAllDocumentsStatus\WorkflowElementsHelper.cs" />
+    <Compile Include="CustomActions\CheckAllDocumentsStatus\EnvelopeInfo.cs" />
     <Compile Include="CustomActions\CheckDocumentStatus\CheckDocumentStatus.cs" />
     <Compile Include="CustomActions\CheckDocumentStatus\CheckDocumentStatusConfig.cs" />
     <Compile Include="CustomActions\Configuration\BaseConfigs\ApiConfigurationBase.cs" />
@@ -25,10 +27,12 @@
     <Compile Include="CustomActions\DeleteEnvelope\DeleteEnvelopeConfig.cs" />
     <Compile Include="CustomActions\DownloadDocuments\DownloadDocuments.cs" />
     <Compile Include="CustomActions\DownloadDocuments\DownloadDocumentsConfig.cs" />
+    <Compile Include="CustomActions\DownloadDocuments\AttachmentsHelper.cs" />
     <Compile Include="CustomActions\Helpers\ApiHelper.cs" />
     <Compile Include="CustomActions\Helpers\EnvelopesApiProvider.cs" />
     <Compile Include="CustomActions\Helpers\DataHelper.cs" />
     <Compile Include="CustomActions\Helpers\EnvelopSendingHelper.cs" />
+    <Compile Include="CustomActions\Helpers\SignerData.cs" />
     <Compile Include="CustomActions\Helpers\ProxyProvider.cs" />
     <Compile Include="CustomActions\SendEnvelopeToEmbededSign\SendEnvelopeToEmbededSign.cs" />
     <Compile Include="CustomActions\SendEnvelopeToEmbededSign\SendEnvelopeToEmbededSignConfig.cs" />
@@ -50,11 +54,9 @@
     <Folder Include="Publish\" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="DocuSign.eSign.dll" Version="8.5.0" />
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.3" />
-    <PackageReference Include="System.Data.DataSetExtensions" Version="4.5.0" />
-    <PackageReference Include="WEBCON.BPS.2026.SDK.Libraries" Version="26.1.1.26">
-		<ExcludeAssets>runtime</ExcludeAssets>
-	</PackageReference>
+    <PackageReference Include="DocuSign.eSign.dll" Version="11.1.0" />
+    <PackageReference Include="WEBCON.SDK" Version="2027.1.1.21">
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
   </ItemGroup>
 </Project>

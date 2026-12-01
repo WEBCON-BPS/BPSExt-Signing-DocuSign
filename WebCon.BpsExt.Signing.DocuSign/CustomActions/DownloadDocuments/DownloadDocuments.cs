@@ -1,16 +1,10 @@
-﻿using DocuSign.eSign.Client;
-using WebCon.BpsExt.Signing.DocuSign.CustomActions.Helpers;
+﻿using WebCon.BpsExt.Signing.DocuSign.CustomActions.Helpers;
 using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using System.Text;
 using WebCon.WorkFlow.SDK.ActionPlugins;
 using WebCon.WorkFlow.SDK.ActionPlugins.Model;
-using WebCon.WorkFlow.SDK.Documents.Model.Attachments;
-using WebCon.WorkFlow.SDK.Tools.Other;
 using System.Threading.Tasks;
-using WebCon.WorkFlow.SDK.Documents;
 
 namespace WebCon.BpsExt.Signing.DocuSign.CustomActions.DownloadDocuments
 {
@@ -21,16 +15,14 @@ namespace WebCon.BpsExt.Signing.DocuSign.CustomActions.DownloadDocuments
         {
             try
             {
-                var envelopeId = args.Context.CurrentDocument.Fields.GetByID(Configuration.DocumentSettings.EnvelopeGUIDFieldId).GetValue().ToString();
-                _logger.AppendLine($"Downloading documents for envelope : {envelopeId}");
-                var helper = ApiHelper.Create(Configuration.ApiSettings, args.Context);
-                var documents = await helper.DownloadDocumentsAsync(envelopeId);
-                await AddDocumentsToAttachmentsAsync(documents, args.Context);
+                var envelopeId = DataHelper.GetRequiredFieldValue(args.Context, Configuration.DocumentSettings.EnvelopeGUIDFieldId);
+                var documents = await DownloadSignedDocumentsAsync(envelopeId, args.Context);
+                await new AttachmentsHelper(Configuration, args.Context).SaveDocumentsAsAttachmentsAsync(documents);
             }
             catch (Exception ex)
             {
                 _logger.AppendLine(ex.ToString());
-                args.Message = ex.Message;
+                args.Message = ApiHelper.GetErrorMessage(ex);
                 args.HasErrors = true;
             }
             finally
@@ -40,50 +32,11 @@ namespace WebCon.BpsExt.Signing.DocuSign.CustomActions.DownloadDocuments
             }
         }
 
-        private async Task AddDocumentsToAttachmentsAsync(List<ApiHelper.DocumentFromEnvelope> documents, ActionContextInfo context)
+        private async Task<List<ApiHelper.DocumentFromEnvelope>> DownloadSignedDocumentsAsync(string envelopeId, ActionContextInfo context)
         {
-            var manager = new DocumentAttachmentsManager(context);
-            var documentsToOverride = context.CurrentDocument.Fields.GetByID(Configuration.DocumentSettings.TechnicalFieldID).GetValue()?.ToString()?.Split(';');
-            foreach (var doc in documents)
-            {
-                var currentDocAttId = documentsToOverride
-                    .Where(x => TextHelper.GetPairName(x) == doc.DocumentID.ToString())
-                    .Select(x => TextHelper.GetPairId(x)).FirstOrDefault();
-
-                if (string.IsNullOrEmpty(Configuration.Output.Suffix) && !string.IsNullOrEmpty(currentDocAttId))
-                {
-                    var att = await context.CurrentDocument.Attachments.GetByIDAsync(Int32.Parse(currentDocAttId));
-                    att.SetContent(doc.DocumentContent);
-                    if (!string.IsNullOrEmpty(Configuration.Output.GroupName))
-                        await SetFileGroup(att, Configuration.Output.GroupName);
-                }              
-                else
-                {
-                    
-                    var att = await manager.GetNewAttachmentAsync(CreateNameWithSuffix(doc.Name), doc.DocumentContent);
-                    if (!string.IsNullOrEmpty(Configuration.Output.GroupName))
-                        await SetFileGroup(att, Configuration.Output.GroupName);
-
-                    await context.CurrentDocument.Attachments.AddNewAsync(att);
-                }
-            }
-        }
-
-        private async Task SetFileGroup(NewAttachmentData newAtt, string category)
-        {
-            if (category.Contains("#"))
-            {
-                newAtt.FileGroup = new AttachmentsGroup(TextHelper.GetPairId(category), TextHelper.GetPairName(category));
-                return;
-            }
-
-            var fileGroup = await newAtt.ResolveAsync(category);
-            newAtt.FileGroup = fileGroup ?? new AttachmentsGroup(category);
-        }
-
-        private string CreateNameWithSuffix(string name)
-        {
-            return $"{Path.GetFileNameWithoutExtension(name)}{Configuration.Output.Suffix}{Path.GetExtension(name)}";
+            _logger.AppendLine($"Downloading documents for envelope : {envelopeId}");
+            var helper = ApiHelper.Create(Configuration.ApiSettings, context);
+            return await helper.DownloadDocumentsAsync(envelopeId);
         }
     }
 }

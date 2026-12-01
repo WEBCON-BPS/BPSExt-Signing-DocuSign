@@ -1,82 +1,359 @@
 ﻿{
-    "extensions": [
-        {
-            "Guid": "8dcc32fd-9021-47f6-9ece-e06cee37cb97",
-            "Name": "SendEnvelopeToEmbededSign",
-            "Description": "Use this action to send selected documents to sign by the current user.",
-            "Assembly": "WebCon.BpsExt.Signing.DocuSign",
-            "Class": "WebCon.BpsExt.Signing.DocuSign.CustomActions.SendEnvelopeToEmbededSign.SendEnvelopeToEmbededSign",
-            "Type": "CustomAction"
-        },
-        {
-            "Guid": "c4b60ae5-ca7c-4571-a541-b27524bcc040",
-            "Name": "SigningRedirect",
-            "Description": "Use this action on the path to redirect from signing site to the current element.",
-            "Assembly": "WebCon.BpsExt.Signing.DocuSign",
-            "Class": "WebCon.BpsExt.Signing.DocuSign.CustomActions.SigningRedirect.SigningRedirect",
-            "Type": "CustomAction"
-        },
-        {
-            "Guid": "82117082-f2eb-4bef-9f12-c459593d4fab",
-            "Name": "SendReminder",
-            "Description": "Use this action to send an e-mail as a reminder to sign the document to selected people.",
-            "Assembly": "WebCon.BpsExt.Signing.DocuSign",
-            "Class": "WebCon.BpsExt.Signing.DocuSign.CustomActions.SendReminder.SendReminder",
-            "Type": "CustomAction"
-        },
-        {
-            "Guid": "c9e8768a-874c-453b-b3d3-f1303c8b9746",
-            "Name": "DownloadDocuments",
-            "Description": "The action downloads related signed document.",
-            "Assembly": "WebCon.BpsExt.Signing.DocuSign",
-            "Class": "WebCon.BpsExt.Signing.DocuSign.CustomActions.DownloadDocuments.DownloadDocuments",
-            "Type": "CustomAction"
-        },
-        {
-            "Guid": "ade8ef83-3efb-4f92-ad44-86649dacb1d5",
-            "Name": "DeleteEnvelope",
-            "Description": "This action allows you to cancel signing the document.",
-            "Assembly": "WebCon.BpsExt.Signing.DocuSign",
-            "Class": "WebCon.BpsExt.Signing.DocuSign.CustomActions.DeleteEnvelope.DeleteEnvelope",
-            "Type": "CustomAction"
-        },
-        {
-            "Guid": "618040ff-cb89-4f98-9d61-7db684276bc9",
-            "Name": "CheckAllDocumentsStatus",
-            "Description": "Use this action to check the status of all documents sent to be signed and move all signed documents along the selected path.",
-            "Assembly": "WebCon.BpsExt.Signing.DocuSign",
-            "Class": "WebCon.BpsExt.Signing.DocuSign.CustomActions.CheckAllDocumentsStatus.CheckAllDocumentsStatus",
-            "Type": "CustomAction"
-        },
-        {
-            "Guid": "f7ad3e95-1767-4506-9f66-2f6a0c8478fc",
-            "Name": "CheckDocumentStatus",
-            "Description": "This action checks the current status of the document sent to be signed.",
-            "Assembly": "WebCon.BpsExt.Signing.DocuSign",
-            "Class": "WebCon.BpsExt.Signing.DocuSign.CustomActions.CheckDocumentStatus.CheckDocumentStatus",
-            "Type": "CustomAction"
-        },
-        {
-            "Guid": "9f66dd0d-3978-41f2-8876-08b617d24912",
-            "Name": "SendEnvelope",
-            "Description": "Action sends selected documents to be signed in DocuSign.",
-            "Assembly": "WebCon.BpsExt.Signing.DocuSign",
-            "Class": "WebCon.BpsExt.Signing.DocuSign.CustomActions.SendEnvelope.SendEnvelope",
-            "Type": "CustomAction"
+  "$schema": "https://developer.webcon.com/schemas/package-manifest/v1/package-manifest.schema.json",
+  "package": {
+    "guid": "9446d467-639d-44c3-a453-1a53f06d235b",
+    "name": {
+      "default": "DocuSign signing",
+      "translations": {
+        "pl": "Podpisywanie DocuSign"
+      }
+    },
+    "description": {
+      "default": "Plugins for integrating WEBCON with DocuSign signatures.",
+      "translations": {
+        "pl": "Dodatki do integracji WEBCON z podpisami DocuSign."
+      }
+    },
+    "version": "1.0.0"
+  },
+  "extensions": [
+    {
+      "guid": "8dcc32fd-9021-47f6-9ece-e06cee37cb97",
+      "name": {
+        "default": "Send envelope for embedded signing",
+        "translations": {
+          "pl": "Wyślij kopertę do podpisu osadzonego"
         }
-    ],
-    "dependencies": [
-        "WebCon.BpsExt.Signing.DocuSign",
-        "DocuSign.eSign",
-        "BouncyCastle.Cryptography",
-        "Microsoft.IdentityModel.JsonWebTokens",
-        "Microsoft.IdentityModel.Logging",
-        "Microsoft.IdentityModel.Protocols",
-        "Microsoft.IdentityModel.Tokens",
-        "System.IdentityModel.Tokens.Jwt"
-    ],
-    "serviceDependenciesPaths": [
-        "ServiceReferenceDll"
-    ],
-    "version": "26"
+      },
+      "description": {
+        "default": "Sends the selected documents to be signed by the current user.",
+        "translations": {
+          "pl": "Wysyła wybrane dokumenty do podpisu przez bieżącego użytkownika."
+        }
+      },
+      "assembly": "WebCon.BpsExt.Signing.DocuSign",
+      "class": "WebCon.BpsExt.Signing.DocuSign.CustomActions.SendEnvelopeToEmbededSign.SendEnvelopeToEmbededSign",
+      "type": "CustomAction",
+      "consents": {
+        "attachments:read": {},
+        "connections:credentials": {
+          "reason": {
+            "default": "Reads the DocuSign connection (client ID, user, private key) to sign in to DocuSign.",
+            "translations": {
+              "pl": "Odczytuje połączenie DocuSign (identyfikator klienta, użytkownik, klucz prywatny), aby zalogować się do DocuSign."
+            }
+          }
+        },
+        "network:outbound": {
+          "reason": {
+            "default": "Sends the documents and the signer to the DocuSign eSignature API.",
+            "translations": {
+              "pl": "Wysyła dokumenty i dane osoby podpisującej do DocuSign eSignature API."
+            }
+          }
+        },
+        "database:access": {
+          "reason": {
+            "default": "Runs the configured SQL query that selects the attachments to send, when attachments are selected by SQL query.",
+            "translations": {
+              "pl": "Wykonuje skonfigurowane zapytanie SQL wybierające załączniki do wysłania, gdy załączniki są wybierane zapytaniem SQL."
+            }
+          }
+        }
+      }
+    },
+    {
+      "guid": "c4b60ae5-ca7c-4571-a541-b27524bcc040",
+      "name": {
+        "default": "Signing redirect",
+        "translations": {
+          "pl": "Przekierowanie do podpisu"
+        }
+      },
+      "description": {
+        "default": "Use this action on a path to redirect from the signing site to the current instance.",
+        "translations": {
+          "pl": "Użyj tej akcji na ścieżce, aby przekierować ze strony podpisu do bieżącego elementu."
+        }
+      },
+      "assembly": "WebCon.BpsExt.Signing.DocuSign",
+      "class": "WebCon.BpsExt.Signing.DocuSign.CustomActions.SigningRedirect.SigningRedirect",
+      "type": "CustomAction",
+      "consents": {
+        "connections:credentials": {
+          "reason": {
+            "default": "Reads the DocuSign connection (client ID, user, private key) to sign in to DocuSign.",
+            "translations": {
+              "pl": "Odczytuje połączenie DocuSign (identyfikator klienta, użytkownik, klucz prywatny), aby zalogować się do DocuSign."
+            }
+          }
+        },
+        "network:outbound": {
+          "reason": {
+            "default": "Requests the embedded signing URL from the DocuSign eSignature API.",
+            "translations": {
+              "pl": "Pobiera adres URL podpisu osadzonego z DocuSign eSignature API."
+            }
+          }
+        }
+      }
+    },
+    {
+      "guid": "82117082-f2eb-4bef-9f12-c459593d4fab",
+      "name": {
+        "default": "Send reminder",
+        "translations": {
+          "pl": "Wyślij przypomnienie"
+        }
+      },
+      "description": {
+        "default": "Sends the envelope again to the recipients who have not signed it yet.",
+        "translations": {
+          "pl": "Ponownie wysyła kopertę do odbiorców, którzy jeszcze jej nie podpisali."
+        }
+      },
+      "assembly": "WebCon.BpsExt.Signing.DocuSign",
+      "class": "WebCon.BpsExt.Signing.DocuSign.CustomActions.SendReminder.SendReminder",
+      "type": "CustomAction",
+      "consents": {
+        "connections:credentials": {
+          "reason": {
+            "default": "Reads the DocuSign connection (client ID, user, private key) to sign in to DocuSign.",
+            "translations": {
+              "pl": "Odczytuje połączenie DocuSign (identyfikator klienta, użytkownik, klucz prywatny), aby zalogować się do DocuSign."
+            }
+          }
+        },
+        "network:outbound": {
+          "reason": {
+            "default": "Asks the DocuSign eSignature API to resend the envelope to its recipients.",
+            "translations": {
+              "pl": "Zleca DocuSign eSignature API ponowne wysłanie koperty do jej odbiorców."
+            }
+          }
+        }
+      }
+    },
+    {
+      "guid": "c9e8768a-874c-453b-b3d3-f1303c8b9746",
+      "name": {
+        "default": "Download documents",
+        "translations": {
+          "pl": "Pobierz dokumenty"
+        }
+      },
+      "description": {
+        "default": "Downloads the related signed documents.",
+        "translations": {
+          "pl": "Pobiera powiązane podpisane dokumenty."
+        }
+      },
+      "assembly": "WebCon.BpsExt.Signing.DocuSign",
+      "class": "WebCon.BpsExt.Signing.DocuSign.CustomActions.DownloadDocuments.DownloadDocuments",
+      "type": "CustomAction",
+      "consents": {
+        "attachments:read": {},
+        "attachments:write": {
+          "reason": {
+            "default": "Saves the signed documents as attachments of the current instance, replacing the original files or adding new ones.",
+            "translations": {
+              "pl": "Zapisuje podpisane dokumenty jako załączniki bieżącego elementu, zastępując oryginalne pliki lub dodając nowe."
+            }
+          }
+        },
+        "connections:credentials": {
+          "reason": {
+            "default": "Reads the DocuSign connection (client ID, user, private key) to sign in to DocuSign.",
+            "translations": {
+              "pl": "Odczytuje połączenie DocuSign (identyfikator klienta, użytkownik, klucz prywatny), aby zalogować się do DocuSign."
+            }
+          }
+        },
+        "network:outbound": {
+          "reason": {
+            "default": "Downloads the signed documents from the DocuSign eSignature API.",
+            "translations": {
+              "pl": "Pobiera podpisane dokumenty z DocuSign eSignature API."
+            }
+          }
+        }
+      }
+    },
+    {
+      "guid": "ade8ef83-3efb-4f92-ad44-86649dacb1d5",
+      "name": {
+        "default": "Void envelope",
+        "translations": {
+          "pl": "Unieważnij kopertę"
+        }
+      },
+      "description": {
+        "default": "Voids the envelope, which cancels signing of the document.",
+        "translations": {
+          "pl": "Unieważnia kopertę, co anuluje podpisywanie dokumentu."
+        }
+      },
+      "assembly": "WebCon.BpsExt.Signing.DocuSign",
+      "class": "WebCon.BpsExt.Signing.DocuSign.CustomActions.DeleteEnvelope.DeleteEnvelope",
+      "type": "CustomAction",
+      "consents": {
+        "connections:credentials": {
+          "reason": {
+            "default": "Reads the DocuSign connection (client ID, user, private key) to sign in to DocuSign.",
+            "translations": {
+              "pl": "Odczytuje połączenie DocuSign (identyfikator klienta, użytkownik, klucz prywatny), aby zalogować się do DocuSign."
+            }
+          }
+        },
+        "network:outbound": {
+          "reason": {
+            "default": "Voids the envelope in the DocuSign eSignature API.",
+            "translations": {
+              "pl": "Unieważnia kopertę w DocuSign eSignature API."
+            }
+          }
+        }
+      }
+    },
+    {
+      "guid": "618040ff-cb89-4f98-9d61-7db684276bc9",
+      "name": {
+        "default": "Check status of all documents",
+        "translations": {
+          "pl": "Sprawdź status wszystkich dokumentów"
+        }
+      },
+      "description": {
+        "default": "Checks the status of all documents sent for signing and moves the instances along the success path when the envelope is completed, or along the error path when it is declined or voided.",
+        "translations": {
+          "pl": "Sprawdza status wszystkich dokumentów wysłanych do podpisu i przesuwa elementy ścieżką sukcesu, gdy koperta jest zakończona, lub ścieżką błędu, gdy została odrzucona albo unieważniona."
+        }
+      },
+      "assembly": "WebCon.BpsExt.Signing.DocuSign",
+      "class": "WebCon.BpsExt.Signing.DocuSign.CustomActions.CheckAllDocumentsStatus.CheckAllDocumentsStatus",
+      "type": "CustomAction",
+      "availableActions": [ "Recurrent" ],
+      "consents": {
+        "documents:read": {},
+        "documents:write": {},
+        "connections:credentials": {
+          "reason": {
+            "default": "Reads the DocuSign connection (client ID, user, private key) to sign in to DocuSign.",
+            "translations": {
+              "pl": "Odczytuje połączenie DocuSign (identyfikator klienta, użytkownik, klucz prywatny), aby zalogować się do DocuSign."
+            }
+          }
+        },
+        "network:outbound": {
+          "reason": {
+            "default": "Downloads envelope status changes from the DocuSign eSignature API.",
+            "translations": {
+              "pl": "Pobiera zmiany statusu kopert z DocuSign eSignature API."
+            }
+          }
+        },
+        "database:access": {
+          "reason": {
+            "default": "Reads the instances waiting in the configured step and their envelope IDs from the WFElements table.",
+            "translations": {
+              "pl": "Odczytuje z tabeli WFElements elementy oczekujące w skonfigurowanym kroku oraz identyfikatory ich kopert."
+            }
+          }
+        },
+        "security:bypass": {
+          "reason": {
+            "default": "Runs as a recurrent action without a user, so it reads instances and moves them along the success or error path without permission checks.",
+            "translations": {
+              "pl": "Działa jako akcja cykliczna bez kontekstu użytkownika, dlatego odczytuje elementy i przesuwa je ścieżką sukcesu lub błędu bez sprawdzania uprawnień."
+            }
+          }
+        }
+      }
+    },
+    {
+      "guid": "f7ad3e95-1767-4506-9f66-2f6a0c8478fc",
+      "name": {
+        "default": "Check document status",
+        "translations": {
+          "pl": "Sprawdź status dokumentu"
+        }
+      },
+      "description": {
+        "default": "Checks the current status of the document sent for signing.",
+        "translations": {
+          "pl": "Sprawdza bieżący status dokumentu wysłanego do podpisu."
+        }
+      },
+      "assembly": "WebCon.BpsExt.Signing.DocuSign",
+      "class": "WebCon.BpsExt.Signing.DocuSign.CustomActions.CheckDocumentStatus.CheckDocumentStatus",
+      "type": "CustomAction",
+      "consents": {
+        "connections:credentials": {
+          "reason": {
+            "default": "Reads the DocuSign connection (client ID, user, private key) to sign in to DocuSign.",
+            "translations": {
+              "pl": "Odczytuje połączenie DocuSign (identyfikator klienta, użytkownik, klucz prywatny), aby zalogować się do DocuSign."
+            }
+          }
+        },
+        "network:outbound": {
+          "reason": {
+            "default": "Downloads the envelope status from the DocuSign eSignature API.",
+            "translations": {
+              "pl": "Pobiera status koperty z DocuSign eSignature API."
+            }
+          }
+        }
+      }
+    },
+    {
+      "guid": "9f66dd0d-3978-41f2-8876-08b617d24912",
+      "name": {
+        "default": "Send envelope",
+        "translations": {
+          "pl": "Wyślij kopertę"
+        }
+      },
+      "description": {
+        "default": "Sends the selected documents for signing in DocuSign.",
+        "translations": {
+          "pl": "Wysyła wybrane dokumenty do podpisu w DocuSign."
+        }
+      },
+      "assembly": "WebCon.BpsExt.Signing.DocuSign",
+      "class": "WebCon.BpsExt.Signing.DocuSign.CustomActions.SendEnvelope.SendEnvelope",
+      "type": "CustomAction",
+      "consents": {
+        "attachments:read": {},
+        "connections:credentials": {
+          "reason": {
+            "default": "Reads the DocuSign connection (client ID, user, private key) to sign in to DocuSign.",
+            "translations": {
+              "pl": "Odczytuje połączenie DocuSign (identyfikator klienta, użytkownik, klucz prywatny), aby zalogować się do DocuSign."
+            }
+          }
+        },
+        "network:outbound": {
+          "reason": {
+            "default": "Sends the documents and the signers to the DocuSign eSignature API.",
+            "translations": {
+              "pl": "Wysyła dokumenty i dane osób podpisujących do DocuSign eSignature API."
+            }
+          }
+        },
+        "database:access": {
+          "reason": {
+            "default": "Runs the configured SQL query that selects the attachments to send, when attachments are selected by SQL query.",
+            "translations": {
+              "pl": "Wykonuje skonfigurowane zapytanie SQL wybierające załączniki do wysłania, gdy załączniki są wybierane zapytaniem SQL."
+            }
+          }
+        }
+      }
+    }
+  ],
+  "dependencies": [
+    "WebCon.BpsExt.Signing.DocuSign",
+    "DocuSign.eSign"
+  ]
 }

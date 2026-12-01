@@ -1,30 +1,63 @@
-﻿using DocuSign.eSign.Client;
-using WebCon.BpsExt.Signing.DocuSign.CustomActions.Helpers;
-using System.Text;
+﻿using WebCon.BpsExt.Signing.DocuSign.CustomActions.Helpers;
 using WebCon.WorkFlow.SDK.ActionPlugins;
 using WebCon.WorkFlow.SDK.ActionPlugins.Model;
 using System.Threading.Tasks;
+using System;
+using System.Text;
 
 namespace WebCon.BpsExt.Signing.DocuSign.CustomActions.SigningRedirect
 {
     public class SigningRedirect : CustomAction<SigningRedirectConfig>
     {
+        readonly StringBuilder _logger = new StringBuilder();
 
         public override async Task RunAsync(RunCustomActionParams args)
         {
-            var returnUrl = Configuration.RedirectUrl;
-
-            var embededUserInfo = new EmbededUserModel()
+            try
             {
-                Name = args.Context.CurrentDocument.Fields.GetByID(Configuration.EmbededUserNameFieldId).GetValue().ToString(),
-                Mail = args.Context.CurrentDocument.Fields.GetByID(Configuration.EmbededUserMailFieldId).GetValue().ToString(),
-                RecipientId = args.Context.CurrentDocument.Fields.GetByID(Configuration.EmbededRecipientIdFieldId).GetValue().ToString(),
-                ClientUserId = args.Context.CurrentDocument.Fields.GetByID(Configuration.EmbededClientUserIdFieldId).GetValue().ToString(),
-                EnvelopeId = args.Context.CurrentDocument.Fields.GetByID(Configuration.EnvelopeGUIDFieldId).GetValue().ToString()
+                var signer = GetEmbeddedSignerFromForm(args.Context);
+                var signingUrl = await CreateSigningUrlAsync(signer, args.Context);
+                args.TransitionInfo.RedirectUrl(signingUrl);
+            }
+            catch (Exception ex)
+            {
+                _logger.AppendLine(ex.ToString());
+                args.Message = ApiHelper.GetErrorMessage(ex);
+                args.HasErrors = true;
+            }
+            finally
+            {
+                args.LogMessage = _logger.ToString();
+                args.Context.PluginLogger.AppendInfo(_logger.ToString());
+            }
+        }
+
+        private EmbededUserModel GetEmbeddedSignerFromForm(ActionContextInfo context)
+        {
+            return new EmbededUserModel()
+            {
+                Name = DataHelper.GetRequiredFieldValue(context, Configuration.EmbededUserNameFieldId),
+                Mail = DataHelper.GetRequiredFieldValue(context, Configuration.EmbededUserMailFieldId),
+                RecipientId = DataHelper.GetRequiredFieldValue(context, Configuration.EmbededRecipientIdFieldId),
+                ClientUserId = DataHelper.GetRequiredFieldValue(context, Configuration.EmbededClientUserIdFieldId),
+                EnvelopeId = DataHelper.GetRequiredFieldValue(context, Configuration.EnvelopeGUIDFieldId)
             };
-            var helper = ApiHelper.Create(Configuration.ApiSettings, args.Context);
-            var view = await  helper.CreateRecipientViewAsync(embededUserInfo, returnUrl);
-            args.TransitionInfo.RedirectUrl(view.Url);
+        }
+
+        private async Task<string> CreateSigningUrlAsync(EmbededUserModel signer, ActionContextInfo context)
+        {
+            _logger.AppendLine($"Creating signing URL for envelope: {signer.EnvelopeId}");
+            var helper = ApiHelper.Create(Configuration.ApiSettings, context);
+            var view = await helper.CreateRecipientViewAsync(signer, GetReturnUrl(context));
+            return view.Url;
+        }
+
+        private string GetReturnUrl(ActionContextInfo context)
+        {
+            if (!Configuration.IsRelativeUrl)
+                return Configuration.RedirectUrl;
+
+            return new Uri(new Uri(context.BPSPortalUrl), Configuration.RedirectUrl).AbsoluteUri;
         }
     }
 

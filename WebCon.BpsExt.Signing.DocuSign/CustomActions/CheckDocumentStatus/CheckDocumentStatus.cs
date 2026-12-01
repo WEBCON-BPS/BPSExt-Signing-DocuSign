@@ -3,7 +3,6 @@ using System.Text;
 using WebCon.WorkFlow.SDK.ActionPlugins;
 using WebCon.WorkFlow.SDK.ActionPlugins.Model;
 using WebCon.BpsExt.Signing.DocuSign.CustomActions.Helpers;
-using DocuSign.eSign.Model;
 using System.Threading.Tasks;
 
 namespace WebCon.BpsExt.Signing.DocuSign.CustomActions.CheckDocumentStatus
@@ -15,29 +14,35 @@ namespace WebCon.BpsExt.Signing.DocuSign.CustomActions.CheckDocumentStatus
         {
             try
             {
-                var env = await GetEnvelopeAsync(args.Context);
-                _logger.AppendLine("Setting field");
-                await args.Context.CurrentDocument.Fields.GetByID(Configuration.InputParameters.StatusFieldId).SetValueAsync(env.Status);
+                var envelopeId = DataHelper.GetRequiredFieldValue(args.Context, Configuration.InputParameters.EnvelopeFieldId);
+                var status = await GetEnvelopeStatusAsync(envelopeId, args.Context);
+                await SaveStatusOnFormAsync(status, args.Context);
             }
             catch (Exception ex)
             {
                 _logger.AppendLine(ex.ToString());
-                args.Message = ex.Message;
+                args.Message = ApiHelper.GetErrorMessage(ex);
                 args.HasErrors = true;
             }
             finally
             {
                 args.LogMessage = _logger.ToString();
-                args.Context.PluginLogger.AppendInfo(_logger.ToString());           
+                args.Context.PluginLogger.AppendInfo(_logger.ToString());
             }
         }
 
-        private async Task<Envelope> GetEnvelopeAsync(ActionContextInfo context)
+        private async Task<string> GetEnvelopeStatusAsync(string envelopeId, ActionContextInfo context)
         {
-            var envId = context.CurrentDocument.Fields.GetByID(Configuration.InputParameters.EnvelopeFieldId).GetValue().ToString();
-            _logger.AppendLine("Downloading envelope");
+            _logger.AppendLine($"Downloading envelope: {envelopeId}");
             var helper = ApiHelper.Create(Configuration.ApiSettings, context);
-            return await helper.GetEnvelopAsync(envId);
+            var envelope = await helper.GetEnvelopeAsync(envelopeId);
+            return envelope.Status;
+        }
+
+        private async Task SaveStatusOnFormAsync(string status, ActionContextInfo context)
+        {
+            _logger.AppendLine($"Setting status field: {status}");
+            await context.CurrentDocument.Fields.GetByID(Configuration.InputParameters.StatusFieldId).SetValueAsync(status);
         }
     }
 }

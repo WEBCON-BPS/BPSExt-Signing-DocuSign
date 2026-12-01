@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Data;
+using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using WebCon.BpsExt.Signing.DocuSign.CustomActions.Configuration;
@@ -7,6 +8,7 @@ using WebCon.BpsExt.Signing.DocuSign.CustomActions.SendEnvelopeToEmbededSign;
 using WebCon.BpsExt.Signing.DocuSign.CustomActions.SendEnvelope;
 using WebCon.WorkFlow.SDK.ActionPlugins.Model;
 using WebCon.WorkFlow.SDK.Documents.Model.Attachments;
+using WebCon.WorkFlow.SDK.Documents.Model.ItemLists;
 using WebCon.WorkFlow.SDK.Tools.Other;
 using WebCon.WorkFlow.SDK.Tools.Data;
 using WebCon.WorkFlow.SDK.Documents;
@@ -24,20 +26,26 @@ namespace WebCon.BpsExt.Signing.DocuSign.CustomActions.Helpers
             Context = context;
         }
 
-
         public List<SignerData> GetSigners(SendEnvelopeConfig Configuration)
         {
             _logger.AppendLine("Downloading signers");
-            var signers = new List<SignerData>();
-            foreach (var row in Context.CurrentDocument.ItemsLists.GetByID(Configuration.RecipientsSelection.SignersList.ItemListId).Rows)
-            {
-                var signerName = TextHelper.GetPairName(row.Cells.GetByID(Configuration.RecipientsSelection.SignersList.SignerNameColumnID).GetValue()?.ToString());
-                var signerMail = row.Cells.GetByID(Configuration.RecipientsSelection.SignersList.SignerMailColumnID).GetValue()?.ToString();
-                var signerPhoneNumber = row.Cells.GetByID(Configuration.RecipientsSelection.SignersList.SignerPhoneNumberColumnID).GetValue()?.ToString();
-                signers.Add(new SignerData(signerName, signerMail, signerPhoneNumber));
-            }
+            var signersList = Configuration.RecipientsSelection.SignersList;
+            return Context.CurrentDocument.ItemsLists.GetByID(signersList.ItemListId).Rows
+                .Select(row => CreateSignerFromRow(row, signersList))
+                .ToList();
+        }
 
-            return signers;
+        private static SignerData CreateSignerFromRow(ItemRowData row, SignersList signersList)
+        {
+            var name = TextHelper.GetPairName(GetCellText(row, signersList.SignerNameColumnID));
+            var mail = GetCellText(row, signersList.SignerMailColumnID);
+            var phoneNumber = signersList.SignerPhoneNumberColumnID > 0 ? GetCellText(row, signersList.SignerPhoneNumberColumnID) : null;
+            return new SignerData(name, mail, phoneNumber);
+        }
+
+        private static string GetCellText(ItemRowData row, int columnId)
+        {
+            return row.Cells.GetByID(columnId).GetValue()?.ToString();
         }
 
         public List<SignerData> GetEmbededSigner(SendEnvelopeToEmbededSignConfig config)
@@ -52,62 +60,56 @@ namespace WebCon.BpsExt.Signing.DocuSign.CustomActions.Helpers
 
         public async Task<List<AttachmentData>> GetDocumentsAsync(SendEnvelopeConfigurationBase configuration)
         {
-            var attachments = new List<AttachmentData>();
             if (configuration.AttachmentSelection.AttachmentsChoosingOption == AttachmentsChoosingOptions.Category)
+                return GetAttachmentsByCategory(configuration);
+
+            return await GetAttachmentsBySqlQueryAsync(configuration);
+        }
+
+        private List<AttachmentData> GetAttachmentsByCategory(SendEnvelopeConfigurationBase configuration)
+        {
+            _logger.AppendLine("Downloading attachments by category");
+            return Context.CurrentDocument.Attachments
+                .Where(att => MatchesCategory(att, configuration) && MatchesFileNameFilter(att, configuration))
+                .ToList();
+        }
+
+        private static bool MatchesCategory(AttachmentData att, SendEnvelopeConfigurationBase configuration)
+        {
+            return configuration.AttachmentSelection.CategorySelectionOptions switch
             {
-                _logger.AppendLine("Downloading attachments by category");
+                CategorySelectionOptions.None => att.FileGroup == null,
+                CategorySelectionOptions.All => true,
+                _ => att?.FileGroup?.ID == TextHelper.GetPairId(configuration.AttachmentSelection.GroupID)
+            };
+        }
 
-                foreach (var att in Context.CurrentDocument.Attachments)
-                    if (IsValidCategory(att, configuration))
-                        if (string.IsNullOrEmpty(configuration.AttachmentSelection.AttRegularExpression) || Regex.IsMatch(att.FileName, configuration.AttachmentSelection.AttRegularExpression))
-                            attachments.Add(att);
+        private static bool MatchesFileNameFilter(AttachmentData att, SendEnvelopeConfigurationBase configuration)
+        {
+            var pattern = configuration.AttachmentSelection.AttRegularExpression;
+            return string.IsNullOrEmpty(pattern) || Regex.IsMatch(att.FileName, pattern);
+        }
 
-                return attachments;
-            }
+        private async Task<List<AttachmentData>> GetAttachmentsBySqlQueryAsync(SendEnvelopeConfigurationBase configuration)
+        {
             _logger.AppendLine("Downloading attachments by SQL query");
             var attIDs = await new SqlExecutionHelper(Context).GetDataTableForSqlCommandAsync(configuration.AttachmentSelection.AttQuery);
             var manager = new DocumentAttachmentsManager(Context);
+            var attachments = new List<AttachmentData>();
             foreach (DataRow row in attIDs.Rows)
-            {
-                var att = await manager.GetAttachmentAsync(row.Field<int>(0));
-                attachments.Add(att);
-            }
+                attachments.Add(await manager.GetAttachmentAsync(row.Field<int>(0)));
+
             return attachments;
         }
 
-        private bool IsValidCategory(AttachmentData att, SendEnvelopeConfigurationBase configuration)
+        public static string GetRequiredFieldValue(ActionContextInfo context, int fieldId)
         {
-            bool isValid = false;
-            switch (configuration.AttachmentSelection.CategorySelectionOptions)
-            {
-                case CategorySelectionOptions.None:
-                    isValid = att.FileGroup == null;
-                    break;
+            var field = context.CurrentDocument.Fields.GetByID(fieldId);
+            var value = field.GetValue()?.ToString();
+            if (string.IsNullOrWhiteSpace(value))
+                throw new System.Exception($"The form field {field.DisplayName} is empty.");
 
-                case CategorySelectionOptions.All:
-                    isValid = true;
-                    break;
-
-                default:
-                    isValid = att?.FileGroup?.ID == configuration.AttachmentSelection.GroupID;
-                    break;
-            }
-            return isValid;
+            return value;
         }
     }
 }
-
-public class SignerData
-{
-    public SignerData(string name, string mail, string phoneNumer)
-    {
-        Name = name;
-        Mail = mail;
-        PhoneNumber = phoneNumer;
-    }
-
-    public string Name { get; set; }
-    public string Mail { get; set; }
-    public string PhoneNumber { get; set; }
-}
-

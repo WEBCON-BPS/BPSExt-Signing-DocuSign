@@ -14,15 +14,13 @@ namespace WebCon.BpsExt.Signing.DocuSign.CustomActions.DeleteEnvelope
         {
             try
             {
-                var envelopeId = args.Context.CurrentDocument.Fields.GetByID(Configuration.InputParameters.EnvelopeGUIDFieldId).GetValue().ToString();
-                _logger.AppendLine($"Voiding envelope: {envelopeId}");
-                var helper = ApiHelper.Create(Configuration.ApiSettings, args.Context);
-                await helper.BlockEnvelopeAsync(envelopeId);
+                var envelopeId = DataHelper.GetRequiredFieldValue(args.Context, Configuration.InputParameters.EnvelopeGUIDFieldId);
+                await VoidEnvelopeAsync(envelopeId, args.Context);
             }
             catch (Exception ex)
             {
                 _logger.AppendLine(ex.ToString());
-                args.Message = ex.Message;
+                args.Message = ApiHelper.GetErrorMessage(ex);
                 args.HasErrors = true;
             }
             finally
@@ -30,6 +28,13 @@ namespace WebCon.BpsExt.Signing.DocuSign.CustomActions.DeleteEnvelope
                 args.LogMessage = _logger.ToString();
                 args.Context.PluginLogger.AppendInfo(_logger.ToString());
             }
+        }
+
+        private async Task VoidEnvelopeAsync(string envelopeId, ActionContextInfo context)
+        {
+            _logger.AppendLine($"Voiding envelope: {envelopeId}");
+            var helper = ApiHelper.Create(Configuration.ApiSettings, context);
+            await helper.VoidEnvelopeAsync(envelopeId);
         }
     }
 }
