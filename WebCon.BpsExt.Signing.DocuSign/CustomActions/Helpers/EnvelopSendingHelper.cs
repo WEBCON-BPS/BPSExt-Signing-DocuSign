@@ -1,8 +1,7 @@
 ﻿using DocuSign.eSign.Model;
-using WebCon.BpsExt.Signing.DocuSign.CustomActions.Configuration;
 using System;
 using System.Collections.Generic;
-using System.Data;
+using System.IO;
 using System.Linq;
 using System.Text;
 using WebCon.WorkFlow.SDK.Documents.Model.Attachments;
@@ -13,50 +12,54 @@ namespace WebCon.BpsExt.Signing.DocuSign.CustomActions.Helpers
     public class EnvelopSendingHelper
     {
         private readonly StringBuilder _logger;
-        private SendEnvelopeConfigurationBase Configuration;
         private bool UseSms;
 
-        public EnvelopSendingHelper(StringBuilder logger, SendEnvelopeConfigurationBase config, bool useSms)
+        public EnvelopSendingHelper(StringBuilder logger, bool useSms)
         {
             _logger = logger;
-            Configuration = config;
             UseSms = useSms;
         }
 
-        public async Task<string> CompleteEnvelopeDataAsync(EnvelopeDefinition env, List<AttachmentData> documents, List<SignerData> signers)
+        public async Task<string> CompleteEnvelopeDataAsync(EnvelopeDefinition env, List<AttachmentData> attachments, List<SignerData> signers)
         {
-            var creatingResult = await CreateDocumentsAsync(documents);
-            var recps = CreateSigners(signers);
-            var templates = new List<CompositeTemplate>();
-            templates.Add(new CompositeTemplate()
-            {
-                InlineTemplates = new List<InlineTemplate>()
-                      {
-                          new InlineTemplate()
-                          {
-                               Sequence = "1",
-                               Recipients = recps,
-                               Documents = creatingResult.documents
-                          }
-                      }
-            });
-            env.CompositeTemplates = templates;
+            var documents = await CreateDocumentsAsync(attachments);
+            var recipients = CreateRecipients(signers);
+            env.CompositeTemplates = CreateCompositeTemplates(documents, recipients);
             _logger.AppendLine("Envelope data completed");
-            return creatingResult.documentsInfoToSave;
+            // Format "<attachment ID>#<DocuSign document ID>;", read back by DownloadDocuments to overwrite the original attachments
+            return string.Concat(attachments.Select((attachment, i) => $"{attachment.ID}#{GetDocumentId(i)};"));
         }
 
-        public Recipients CreateSigners(List<SignerData> signersData)
+        private async Task<List<Document>> CreateDocumentsAsync(List<AttachmentData> attachments)
+        {
+            _logger.AppendLine("Adding documents to Envelope");
+            var documents = new List<Document>();
+            for (var i = 0; i < attachments.Count; i++)
+                documents.Add(await CreateDocumentAsync(attachments[i], GetDocumentId(i)));
+
+            return documents;
+        }
+
+        private static async Task<Document> CreateDocumentAsync(AttachmentData attachment, string documentId)
+        {
+            var content = await attachment.GetContentAsync();
+            return new Document()
+            {
+                DocumentBase64 = Convert.ToBase64String(content),
+                DocumentId = documentId,
+                FileExtension = Path.GetExtension(attachment.FileName),
+                Name = attachment.FileName,
+                TransformPdfFields = true.ToString()
+            };
+        }
+
+        private Recipients CreateRecipients(List<SignerData> signersData)
         {
             _logger.AppendLine("Adding signers to Envelope");
-            var signers = new List<Signer>();
-            foreach (var signerData in signersData.Select((value, i) => new { i, value }))
+            return new Recipients()
             {
-                var signer = CreateSigner(signerData.value, signerData.i + 1);
-                signers.Add(signer);
-            }
-            var recipients = new Recipients();
-            recipients.Signers = signers;
-            return recipients;
+                Signers = signersData.Select((signerData, i) => CreateSigner(signerData, i + 1)).ToList()
+            };
         }
 
         private Signer CreateSigner(SignerData signerData, int recipientId)
@@ -70,39 +73,45 @@ namespace WebCon.BpsExt.Signing.DocuSign.CustomActions.Helpers
                 RecipientId = recipientId.ToString(),
                 RequireIdLookup = "false",
             };
-           
+
             if (UseSms && !string.IsNullOrEmpty(signerData.PhoneNumber))
-            {
-                var smsAuth = new RecipientSMSAuthentication();
-                smsAuth.SenderProvidedNumbers = new List<String>() { signerData.PhoneNumber };
-                signer.RequireIdLookup = "true";
-                signer.IdCheckConfigurationName = "SMS Auth $";
-                signer.SmsAuthentication = smsAuth;
-            }
+                AddSmsAuthentication(signer, signerData.PhoneNumber);
+
             return signer;
         }
 
-        private async Task<(List<Document> documents, string documentsInfoToSave)> CreateDocumentsAsync(List<AttachmentData> docs)
+        private static void AddSmsAuthentication(Signer signer, string phoneNumber)
         {
-            _logger.AppendLine("Adding documents to Envelope");
-            var documents = new List<Document>();
-            var documentsInfoToSave = string.Empty;
-            foreach (var doc in docs.Select((value, i) => new { i, value }))
+            signer.RequireIdLookup = "true";
+            signer.IdCheckConfigurationName = "SMS Auth $";
+            signer.SmsAuthentication = new RecipientSMSAuthentication()
             {
-                var content = await doc.value.GetContentAsync();
-                documents.Add(new Document()
+                SenderProvidedNumbers = new List<string>() { phoneNumber }
+            };
+        }
+
+        private static List<CompositeTemplate> CreateCompositeTemplates(List<Document> documents, Recipients recipients)
+        {
+            return new List<CompositeTemplate>()
+            {
+                new CompositeTemplate()
                 {
-                    DocumentBase64 = Convert.ToBase64String(content),
-                    DocumentId = (doc.i + 1).ToString(),
-                    FileExtension = doc.value.FileExtension,
-                    Name = doc.value.FileName,
-                    TransformPdfFields = true.ToString()
-                });
-                documentsInfoToSave += $"{doc.value.ID}#{doc.i + 1};";
-            }
-            return (documents, documentsInfoToSave);
+                    InlineTemplates = new List<InlineTemplate>()
+                    {
+                        new InlineTemplate()
+                        {
+                            Sequence = "1",
+                            Recipients = recipients,
+                            Documents = documents
+                        }
+                    }
+                }
+            };
+        }
+
+        private static string GetDocumentId(int attachmentIndex)
+        {
+            return (attachmentIndex + 1).ToString();
         }
     }
 }
-
-

@@ -1,5 +1,4 @@
-﻿using DocuSign.eSign.Client;
-using DocuSign.eSign.Model;
+﻿using DocuSign.eSign.Model;
 using WebCon.BpsExt.Signing.DocuSign.CustomActions.Helpers;
 using System;
 using System.Collections.Generic;
@@ -8,7 +7,6 @@ using WebCon.WorkFlow.SDK.ActionPlugins;
 using WebCon.WorkFlow.SDK.ActionPlugins.Model;
 using WebCon.WorkFlow.SDK.Documents.Model.Attachments;
 using System.Threading.Tasks;
-using WebCon.WorkFlow.SDK.Common.Model;
 
 namespace WebCon.BpsExt.Signing.DocuSign.CustomActions.SendEnvelope
 {
@@ -18,33 +16,20 @@ namespace WebCon.BpsExt.Signing.DocuSign.CustomActions.SendEnvelope
         public override async Task RunAsync(RunCustomActionParams args)
         {
             try
-            {           
+            {
                 var dataHelper = new DataHelper(_logger, args.Context);
                 var documents = await dataHelper.GetDocumentsAsync(Configuration);
                 var signers = dataHelper.GetSigners(Configuration);
-               
-                var summary = await SendEmailsAsync(documents, signers, args.Context);
-                await SetFieldsAsync(summary, args.Context);           
-            }
-            catch (ApiException e)
-            {
-                var message = e.Message;
-                if (!String.IsNullOrWhiteSpace(message) && message.Contains("consent_required"))
-                {
-                    _logger.AppendLine("CONSENT REQUIRED");
-                    args.Message = "CONSENT REQUIRED";
-                }
-                else
-                {
-                    _logger.AppendLine(e.ToString());
-                    args.Message = e.Message;
-                }
-                args.HasErrors = true;
+
+                var envelope = CreateEnvelope();
+                var sentDocumentsInfo = await AddDocumentsAndSignersAsync(envelope, documents, signers);
+                var summary = await SendEnvelopeAsync(envelope, args.Context);
+                await SaveEnvelopeInfoOnFormAsync(summary.EnvelopeId, sentDocumentsInfo, args.Context);
             }
             catch (Exception ex)
             {
                 _logger.AppendLine(ex.ToString());
-                args.Message = ex.Message;
+                args.Message = ApiHelper.GetErrorMessage(ex);
                 args.HasErrors = true;
             }
             finally
@@ -54,23 +39,6 @@ namespace WebCon.BpsExt.Signing.DocuSign.CustomActions.SendEnvelope
             }
         }
 
-        private async Task SetFieldsAsync(Tuple<EnvelopeSummary, string> summary, ActionContextInfo context)
-        {
-            await context.CurrentDocument.Fields.GetByID(Configuration.OutputParameters.EnvelopeFieldId).SetValueAsync(summary.Item1.EnvelopeId);
-            await context.CurrentDocument.Fields.GetByID(Configuration.OutputParameters.TechnicalFieldID).SetValueAsync(summary.Item2);
-        }
-
-        private async Task<Tuple<EnvelopeSummary, string>> SendEmailsAsync(List<AttachmentData> documents, List<SignerData> signers, BaseContext context)
-        {          
-            var envelope = CreateEnvelope();
-            var sendHelper = new EnvelopSendingHelper(_logger, Configuration, Configuration.RecipientsSelection.UseSMS);
-            var documentsInfoToSave = await sendHelper.CompleteEnvelopeDataAsync(envelope, documents, signers);
-            _logger.AppendLine("Sending envelope");
-            var helper = ApiHelper.Create(Configuration.ApiSettings, context);
-            var envelopeResult = await helper.SendEnvelopeAsync(envelope);
-            var result = new Tuple<EnvelopeSummary, string>(envelopeResult, documentsInfoToSave);
-            return result;
-        }
         private EnvelopeDefinition CreateEnvelope()
         {
             return new EnvelopeDefinition()
@@ -80,6 +48,25 @@ namespace WebCon.BpsExt.Signing.DocuSign.CustomActions.SendEnvelope
                 EmailBlurb = Configuration.MessageContent.MailBody,
                 Status = "Sent"
             };
+        }
+
+        private async Task<string> AddDocumentsAndSignersAsync(EnvelopeDefinition envelope, List<AttachmentData> documents, List<SignerData> signers)
+        {
+            var sendHelper = new EnvelopSendingHelper(_logger, Configuration.RecipientsSelection.UseSMS);
+            return await sendHelper.CompleteEnvelopeDataAsync(envelope, documents, signers);
+        }
+
+        private async Task<EnvelopeSummary> SendEnvelopeAsync(EnvelopeDefinition envelope, ActionContextInfo context)
+        {
+            _logger.AppendLine("Sending envelope");
+            var helper = ApiHelper.Create(Configuration.ApiSettings, context);
+            return await helper.SendEnvelopeAsync(envelope);
+        }
+
+        private async Task SaveEnvelopeInfoOnFormAsync(string envelopeId, string sentDocumentsInfo, ActionContextInfo context)
+        {
+            await context.CurrentDocument.Fields.GetByID(Configuration.OutputParameters.EnvelopeFieldId).SetValueAsync(envelopeId);
+            await context.CurrentDocument.Fields.GetByID(Configuration.OutputParameters.TechnicalFieldID).SetValueAsync(sentDocumentsInfo);
         }
     }
 }

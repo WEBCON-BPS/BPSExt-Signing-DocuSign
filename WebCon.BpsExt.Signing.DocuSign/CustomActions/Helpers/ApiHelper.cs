@@ -1,7 +1,9 @@
 ﻿using DocuSign.eSign.Model;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using DocuSign.eSign.Api;
+using DocuSign.eSign.Client;
 using System.IO;
 using static DocuSign.eSign.Api.EnvelopesApi;
 using WebCon.BpsExt.Signing.DocuSign.CustomActions.SigningRedirect;
@@ -15,9 +17,11 @@ namespace WebCon.BpsExt.Signing.DocuSign.CustomActions.Helpers
 {
     internal class ApiHelper
     {
+        private const int StatusChangesBatchSize = 100;
+        private const string ConsentRequiredMessage = "DocuSign consent is required. Grant consent for the client ID used in the DocuSign connection. More information: https://developers.docusign.com/platform/auth/consent/";
+
         EnvelopesApi _client;
         string _accountId;
-
 
         private ApiHelper(EnvelopesApi client, string accountId)
         {
@@ -32,6 +36,14 @@ namespace WebCon.BpsExt.Signing.DocuSign.CustomActions.Helpers
             var provider = new EnvelopesApiProvider(connection, helper);
             var result = provider.CreateClient(config.UseProxy);
             return new ApiHelper(result.client, result.accountId);
+        }
+
+        public static string GetErrorMessage(Exception ex)
+        {
+            if (ex is ApiException && ex.Message?.Contains("consent_required") == true)
+                return ConsentRequiredMessage;
+
+            return ex.Message;
         }
 
         private static WebServiceConnection GetConnection(int? connectionId, ConnectionsHelper helper)
@@ -50,103 +62,110 @@ Private Key -> Client Secret
 
         public async Task<EnvelopeSummary> SendEnvelopeAsync(EnvelopeDefinition envelope)
         {
-            var results = await _client.CreateEnvelopeAsync(_accountId, envelope);
-            return results;
+            return await _client.CreateEnvelopeAsync(_accountId, envelope);
         }
 
-        public async Task<Envelope> GetEnvelopAsync(string envelopeId)
+        public async Task<Envelope> GetEnvelopeAsync(string envelopeId)
         {
             return await _client.GetEnvelopeAsync(_accountId, envelopeId);
         }
 
-        public async Task<EnvelopeUpdateSummary> BlockEnvelopeAsync(string envelopeId)
-        {          
-            var envelope =  new Envelope();
-            envelope.Status = "voided";
-            envelope.VoidedReason = "Deleted";
+        public async Task<EnvelopeUpdateSummary> VoidEnvelopeAsync(string envelopeId)
+        {
+            var envelope = new Envelope()
+            {
+                Status = "voided",
+                VoidedReason = "Deleted"
+            };
             return await _client.UpdateAsync(_accountId, envelopeId, envelope);
         }
 
-        public async Task<RecipientsUpdateSummary> ResendEnvelopeAsync(string envelopeId)
+        public async Task<EnvelopeUpdateSummary> ResendEnvelopeAsync(string envelopeId)
         {
-            var recipients = await GetRecipientsAsync(envelopeId);
-            var options = new UpdateRecipientsOptions()
+            var options = new UpdateOptions()
             {
-                resendEnvelope = true.ToString()
+                resendEnvelope = "true"
             };
-            return await _client.UpdateRecipientsAsync(_accountId, envelopeId, recipients, options);
-        }
-
-        internal async Task<Recipients> GetRecipientsAsync(string envelopeId)
-        {
-            return await _client.ListRecipientsAsync(_accountId, envelopeId);
+            return await _client.UpdateAsync(_accountId, envelopeId, new Envelope(), options);
         }
 
         public async Task<List<DocumentFromEnvelope>> DownloadDocumentsAsync(string envelopeId)
         {
             var documents = await ListDocumentsAsync(envelopeId);
             var downloadedDocuments = new List<DocumentFromEnvelope>();
-            foreach (var doc in documents)
-            {
-                if (doc.DocumentId == "certificate")
-                    continue;
-                var results = await _client.GetDocumentAsync(_accountId, envelopeId, doc.DocumentId);
-                string docName = doc.Name;
-                bool hasPDFsuffix = docName.ToUpper().EndsWith(".PDF");
-                bool pdfFile = hasPDFsuffix;
-                string docType = doc.Type;
-                if (("content".Equals(docType) || "summary".Equals(docType)) && !hasPDFsuffix)
-                {
-                    docName += ".pdf";
-                    pdfFile = true;
-                }
-                if ("zip".Equals(docType))
-                {
-                    docName += ".zip";
-                }
+            foreach (var doc in documents.Where(x => x.DocumentId != "certificate"))
+                downloadedDocuments.Add(await DownloadDocumentAsync(envelopeId, doc));
 
-                    using (var saveStream = new MemoryStream())
-                    {
-                        results.CopyTo(saveStream);
-                        downloadedDocuments.Add(new DocumentFromEnvelope()
-                        {
-                            DocumentContent = saveStream.ToArray(),
-                            Name = docName,
-                            DocumentID = Int32.Parse(doc.DocumentId)
-                        });
-                    }
-            }
             return downloadedDocuments;
         }
 
-        internal async Task<List<EnvelopeDocItem>> ListDocumentsAsync(string envelopeId)
+        private async Task<List<EnvelopeDocument>> ListDocumentsAsync(string envelopeId)
         {
             var results = await _client.ListDocumentsAsync(_accountId, envelopeId);
-            var envelopeDocItems = new List<EnvelopeDocItem>();
-
-            foreach (EnvelopeDocument doc in results.EnvelopeDocuments)
-            {
-                envelopeDocItems.Add(new EnvelopeDocItem
-                {
-                    DocumentId = doc.DocumentId,
-                    Name = doc.DocumentId == "certificate" ? "Certificate of completion" : doc.Name,
-                    Type = doc.Type
-                });
-            }
-            return envelopeDocItems;
+            return results.EnvelopeDocuments;
         }
 
-        public async Task<EnvelopesInformation> ListChangesAsync(int envelopeLifetimeInDays)
+        private async Task<DocumentFromEnvelope> DownloadDocumentAsync(string envelopeId, EnvelopeDocument doc)
         {
-            var options = new ListStatusChangesOptions();
-            var date = DateTime.Now.AddDays(-envelopeLifetimeInDays);
-            options.fromDate = date.ToString("yyyy/MM/dd");
-            return await _client.ListStatusChangesAsync(_accountId, options);
+            using var content = await _client.GetDocumentAsync(_accountId, envelopeId, doc.DocumentId);
+            return new DocumentFromEnvelope()
+            {
+                DocumentContent = await ReadAllBytesAsync(content),
+                Name = GetDownloadedFileName(doc),
+                DocumentID = int.Parse(doc.DocumentId)
+            };
+        }
+
+        private static async Task<byte[]> ReadAllBytesAsync(Stream stream)
+        {
+            using var memoryStream = new MemoryStream();
+            await stream.CopyToAsync(memoryStream);
+            return memoryStream.ToArray();
+        }
+
+        // DocuSign returns content and summary documents as PDF, and zip documents as a ZIP archive
+        private static string GetDownloadedFileName(EnvelopeDocument doc)
+        {
+            if (doc.Type == "zip")
+                return doc.Name + ".zip";
+
+            if ((doc.Type == "content" || doc.Type == "summary") && !doc.Name.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
+                return Path.ChangeExtension(doc.Name, ".pdf");
+
+            return doc.Name;
+        }
+
+        public async Task<List<Envelope>> ListStatusChangesAsync(List<string> envelopeIds, int envelopeLifetimeInDays)
+        {
+            var fromDate = DateTime.UtcNow.AddDays(-envelopeLifetimeInDays).ToString("yyyy-MM-ddTHH:mm:ssZ");
+            var envelopes = new List<Envelope>();
+            foreach (var batch in envelopeIds.Chunk(StatusChangesBatchSize))
+                envelopes.AddRange(await ListStatusChangesBatchAsync(batch, fromDate));
+
+            return envelopes;
+        }
+
+        private async Task<List<Envelope>> ListStatusChangesBatchAsync(string[] envelopeIds, string fromDate)
+        {
+            var options = new ListStatusChangesOptions()
+            {
+                envelopeIds = string.Join(",", envelopeIds),
+                fromDate = fromDate,
+                count = StatusChangesBatchSize.ToString()
+            };
+            var result = await _client.ListStatusChangesAsync(_accountId, options);
+            return result.Envelopes ?? new List<Envelope>();
         }
 
         public async Task<ViewUrl> CreateRecipientViewAsync(EmbededUserModel embededUserInfo, string returnUrl)
         {
-            var view = new RecipientViewRequest()
+            var request = CreateRecipientViewRequest(embededUserInfo, returnUrl);
+            return await _client.CreateRecipientViewAsync(_accountId, embededUserInfo.EnvelopeId, request);
+        }
+
+        private static RecipientViewRequest CreateRecipientViewRequest(EmbededUserModel embededUserInfo, string returnUrl)
+        {
+            return new RecipientViewRequest()
             {
                 UserName = embededUserInfo.Name,
                 Email = embededUserInfo.Mail,
@@ -155,15 +174,6 @@ Private Key -> Client Secret
                 AuthenticationMethod = "email",
                 ReturnUrl = returnUrl
             };
-            return await _client.CreateRecipientViewAsync(_accountId, embededUserInfo.EnvelopeId, view);
-        }
-
-
-        public class EnvelopeDocItem
-        {
-            public string Name { get; set; }
-            public string Type { get; set; }
-            public string DocumentId { get; set; }
         }
 
         public class DocumentFromEnvelope

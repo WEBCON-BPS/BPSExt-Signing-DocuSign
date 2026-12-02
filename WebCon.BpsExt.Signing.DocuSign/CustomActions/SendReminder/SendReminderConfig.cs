@@ -6,15 +6,18 @@ namespace WebCon.BpsExt.Signing.DocuSign.CustomActions.SendReminder
 {
     public class SendReminderConfig : PluginConfiguration
     {
-        [ConfigGroupBox(DisplayName = "API Settings", Description = "More information : https://developers.docusign.com/esign-rest-api/guides/authentication/oauth2-jsonwebtoken")]
+        [ConfigStudioTranslation("Ustawienia API DocuSign", "Więcej informacji: https://developers.docusign.com/platform/auth/jwt/", TranslationCulture.plPL)]
+        [ConfigGroupBox(DisplayName = "DocuSign API settings", Description = "More information: https://developers.docusign.com/platform/auth/jwt/")]
         public ApiConfigurationBase ApiSettings { get; set; }
 
+        [ConfigStudioTranslation("Parametry wejściowe", TranslationCulture.plPL)]
         [ConfigGroupBox(DisplayName = "Input parameters")]
         public EnvelopeSettings EnvelopeSettings { get; set; }
     }
 
     public class EnvelopeSettings
     {
+        [ConfigStudioTranslation("Identyfikator koperty", "Wybierz atrybut tekstowy, w którym zapisano identyfikator koperty.", TranslationCulture.plPL)]
         [ConfigEditableFormFieldID(DisplayName = "Envelope ID",
             Description = "Select the text field where the Envelope ID was saved.", IsRequired = true)]
         public int EnvelopeGUIDFieldId { get; set; }

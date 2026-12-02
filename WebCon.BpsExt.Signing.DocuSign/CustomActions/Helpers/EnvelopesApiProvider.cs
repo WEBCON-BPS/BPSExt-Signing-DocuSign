@@ -11,11 +11,9 @@ namespace WebCon.BpsExt.Signing.DocuSign.CustomActions.Helpers
 {
     internal class EnvelopesApiProvider
     {
-        private string AccessToken { get; set; }
-        private Account Account { get; set; }
+        private const int JwtExpiresInHours = 1;
+
         private readonly WebServiceConnection _connection;
-        protected EnvelopesApi Client { get; private set; }
-        private DocuSignClient _docusignClient;
         private ConnectionsHelper _connectionHelper;
 
         public EnvelopesApiProvider(WebServiceConnection connection, ConnectionsHelper connectionHelper)
@@ -24,39 +22,42 @@ namespace WebCon.BpsExt.Signing.DocuSign.CustomActions.Helpers
             _connectionHelper = connectionHelper;
         }
 
-
         public (EnvelopesApi client, string accountId) CreateClient(bool useProxy)
         {
-            _docusignClient = new DocuSignClient(_connection.AuthorizationServiceUrl, ProxyProvider.TryGetProxy(_connection.AuthorizationServiceUrl, useProxy, _connectionHelper));
-            GetToken(useProxy);
-            return (new EnvelopesApi(_docusignClient), Account.AccountId);
+            var authClient = CreateDocuSignClient(_connection.AuthorizationServiceUrl, useProxy);
+            var authToken = RequestAccessToken(authClient);
+            var account = GetDefaultAccount(authClient, authToken);
+            var apiClient = CreateAuthorizedApiClient(account, authToken, useProxy);
+            return (new EnvelopesApi(apiClient), account.AccountId);
         }
 
-        private void GetToken(bool useProxy)
+        private DocuSignClient CreateDocuSignClient(string url, bool useProxy)
         {
-            OAuth.OAuthToken authToken = _docusignClient.RequestJWTUserToken(_connection.ClientID,
+            return new DocuSignClient(url, ProxyProvider.TryGetProxy(_connection.AuthorizationServiceUrl, useProxy, _connectionHelper));
+        }
+
+        private OAuth.OAuthToken RequestAccessToken(DocuSignClient authClient)
+        {
+            return authClient.RequestJWTUserToken(_connection.ClientID,
                             _connection.WebServiceUser,
                             _connection.AuthorizationServiceUrl,
                             Encoding.UTF8.GetBytes(_connection.ClientSecret),
-                            1);
-
-            AccessToken = authToken.access_token;
-
-            if (Account == null)
-                Account = GetAccountInfo(authToken);
-
-            var url = Account.BaseUri + "/restapi";
-            _docusignClient = new DocuSignClient(url, ProxyProvider.TryGetProxy(_connection.AuthorizationServiceUrl, useProxy, _connectionHelper));
-            _docusignClient.Configuration.DefaultHeader.Add("Authorization", $"Bearer {AccessToken}");
-            Client = new EnvelopesApi(_docusignClient);
+                            JwtExpiresInHours);
         }
 
-        private Account GetAccountInfo(OAuth.OAuthToken authToken)
+        private Account GetDefaultAccount(DocuSignClient authClient, OAuth.OAuthToken authToken)
         {
-            _docusignClient.SetOAuthBasePath(_connection.AuthorizationServiceUrl);
-            OAuth.UserInfo userInfo = _docusignClient.GetUserInfo(authToken.access_token);
-            var accounts = userInfo.Accounts;
-            return accounts.FirstOrDefault(a => a.IsDefault == "true");
+            authClient.SetOAuthBasePath(_connection.AuthorizationServiceUrl);
+            var userInfo = authClient.GetUserInfo(authToken.access_token);
+            return userInfo.Accounts?.FirstOrDefault(a => a.IsDefault == "true")
+                ?? throw new System.Exception($"The DocuSign user '{_connection.WebServiceUser}' has no default account. Set a default account for this user in DocuSign.");
+        }
+
+        private DocuSignClient CreateAuthorizedApiClient(Account account, OAuth.OAuthToken authToken, bool useProxy)
+        {
+            var apiClient = CreateDocuSignClient(account.BaseUri + "/restapi", useProxy);
+            apiClient.Configuration.DefaultHeader.Add("Authorization", $"Bearer {authToken.access_token}");
+            return apiClient;
         }
     }
 }
