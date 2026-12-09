@@ -5,13 +5,15 @@
     "name": {
       "default": "DocuSign signing",
       "translations": {
-        "pl": "Podpisywanie DocuSign"
+        "pl": "Podpisywanie DocuSign",
+        "de": "Signieren mit DocuSign"
       }
     },
     "description": {
       "default": "Plugins for integrating WEBCON with DocuSign signatures.",
       "translations": {
-        "pl": "Dodatki do integracji WEBCON z podpisami DocuSign."
+        "pl": "Dodatki do integracji WEBCON z podpisami DocuSign.",
+        "de": "Plugins für die Integration von WEBCON mit Signaturen von DocuSign."
       }
     },
     "version": "1.0.0"
@@ -22,13 +24,15 @@
       "name": {
         "default": "Send envelope for embedded signing",
         "translations": {
-          "pl": "Wyślij kopertę do podpisu osadzonego"
+          "pl": "Wyślij kopertę do podpisu osadzonego",
+          "de": "Umschlag zur eingebetteten Signatur senden"
         }
       },
       "description": {
         "default": "Sends the selected documents to be signed by the current user.",
         "translations": {
-          "pl": "Wysyła wybrane dokumenty do podpisu przez bieżącego użytkownika."
+          "pl": "Wysyła wybrane dokumenty do podpisu przez bieżącego użytkownika.",
+          "de": "Sendet die ausgewählten Dokumente zur Signatur durch den aktuellen Benutzer."
         }
       },
       "assembly": "WebCon.BpsExt.Signing.DocuSign",
@@ -40,7 +44,8 @@
           "reason": {
             "default": "Reads the DocuSign connection (client ID, user, private key) to sign in to DocuSign.",
             "translations": {
-              "pl": "Odczytuje połączenie DocuSign (identyfikator klienta, użytkownik, klucz prywatny), aby zalogować się do DocuSign."
+              "pl": "Odczytuje połączenie DocuSign (identyfikator klienta, użytkownik, klucz prywatny), aby zalogować się do DocuSign.",
+              "de": "Liest die DocuSign-Verbindung (Client-ID, Benutzer, privater Schlüssel), um sich bei DocuSign anzumelden."
             }
           }
         },
@@ -48,7 +53,8 @@
           "reason": {
             "default": "Sends the documents and the signer to the DocuSign eSignature API.",
             "translations": {
-              "pl": "Wysyła dokumenty i dane osoby podpisującej do DocuSign eSignature API."
+              "pl": "Wysyła dokumenty i dane osoby podpisującej do DocuSign eSignature API.",
+              "de": "Sendet die Dokumente und die Daten der unterzeichnenden Person an die DocuSign eSignature API."
             }
           }
         },
@@ -56,7 +62,8 @@
           "reason": {
             "default": "Runs the configured SQL query that selects the attachments to send, when attachments are selected by SQL query.",
             "translations": {
-              "pl": "Wykonuje skonfigurowane zapytanie SQL wybierające załączniki do wysłania, gdy załączniki są wybierane zapytaniem SQL."
+              "pl": "Wykonuje skonfigurowane zapytanie SQL wybierające załączniki do wysłania, gdy załączniki są wybierane zapytaniem SQL.",
+              "de": "Führt die konfigurierte SQL-Abfrage aus, die die zu sendenden Anhänge auswählt, wenn Anhänge per SQL-Abfrage ausgewählt werden."
             }
           }
         }
@@ -67,13 +74,15 @@
       "name": {
         "default": "Signing redirect",
         "translations": {
-          "pl": "Przekierowanie do podpisu"
+          "pl": "Przekierowanie do podpisu",
+          "de": "Weiterleitung zur Signatur"
         }
       },
       "description": {
         "default": "Use this action on a path to redirect from the signing site to the current instance.",
         "translations": {
-          "pl": "Użyj tej akcji na ścieżce, aby przekierować ze strony podpisu do bieżącego elementu."
+          "pl": "Użyj tej akcji na ścieżce, aby przekierować ze strony podpisu do bieżącego elementu.",
+          "de": "Verwenden Sie diese Aktion auf einem Pfad, um von der Signaturseite zum aktuellen Element weiterzuleiten."
         }
       },
       "assembly": "WebCon.BpsExt.Signing.DocuSign",
@@ -84,7 +93,8 @@
           "reason": {
             "default": "Reads the DocuSign connection (client ID, user, private key) to sign in to DocuSign.",
             "translations": {
-              "pl": "Odczytuje połączenie DocuSign (identyfikator klienta, użytkownik, klucz prywatny), aby zalogować się do DocuSign."
+              "pl": "Odczytuje połączenie DocuSign (identyfikator klienta, użytkownik, klucz prywatny), aby zalogować się do DocuSign.",
+              "de": "Liest die DocuSign-Verbindung (Client-ID, Benutzer, privater Schlüssel), um sich bei DocuSign anzumelden."
             }
           }
         },
@@ -92,7 +102,8 @@
           "reason": {
             "default": "Requests the embedded signing URL from the DocuSign eSignature API.",
             "translations": {
-              "pl": "Pobiera adres URL podpisu osadzonego z DocuSign eSignature API."
+              "pl": "Pobiera adres URL podpisu osadzonego z DocuSign eSignature API.",
+              "de": "Ruft die URL für die eingebettete Signatur von der DocuSign eSignature API ab."
             }
           }
         }
@@ -103,13 +114,15 @@
       "name": {
         "default": "Send reminder",
         "translations": {
-          "pl": "Wyślij przypomnienie"
+          "pl": "Wyślij przypomnienie",
+          "de": "Erinnerung senden"
         }
       },
       "description": {
         "default": "Sends the envelope again to the recipients who have not signed it yet.",
         "translations": {
-          "pl": "Ponownie wysyła kopertę do odbiorców, którzy jeszcze jej nie podpisali."
+          "pl": "Ponownie wysyła kopertę do odbiorców, którzy jeszcze jej nie podpisali.",
+          "de": "Sendet den Umschlag erneut an die Empfänger, die ihn noch nicht signiert haben."
         }
       },
       "assembly": "WebCon.BpsExt.Signing.DocuSign",
@@ -120,7 +133,8 @@
           "reason": {
             "default": "Reads the DocuSign connection (client ID, user, private key) to sign in to DocuSign.",
             "translations": {
-              "pl": "Odczytuje połączenie DocuSign (identyfikator klienta, użytkownik, klucz prywatny), aby zalogować się do DocuSign."
+              "pl": "Odczytuje połączenie DocuSign (identyfikator klienta, użytkownik, klucz prywatny), aby zalogować się do DocuSign.",
+              "de": "Liest die DocuSign-Verbindung (Client-ID, Benutzer, privater Schlüssel), um sich bei DocuSign anzumelden."
             }
           }
         },
@@ -128,7 +142,8 @@
           "reason": {
             "default": "Asks the DocuSign eSignature API to resend the envelope to its recipients.",
             "translations": {
-              "pl": "Zleca DocuSign eSignature API ponowne wysłanie koperty do jej odbiorców."
+              "pl": "Zleca DocuSign eSignature API ponowne wysłanie koperty do jej odbiorców.",
+              "de": "Beauftragt die DocuSign eSignature API, den Umschlag erneut an seine Empfänger zu senden."
             }
           }
         }
@@ -139,13 +154,15 @@
       "name": {
         "default": "Download documents",
         "translations": {
-          "pl": "Pobierz dokumenty"
+          "pl": "Pobierz dokumenty",
+          "de": "Dokumente herunterladen"
         }
       },
       "description": {
         "default": "Downloads the related signed documents.",
         "translations": {
-          "pl": "Pobiera powiązane podpisane dokumenty."
+          "pl": "Pobiera powiązane podpisane dokumenty.",
+          "de": "Lädt die zugehörigen signierten Dokumente herunter."
         }
       },
       "assembly": "WebCon.BpsExt.Signing.DocuSign",
@@ -157,7 +174,8 @@
           "reason": {
             "default": "Saves the signed documents as attachments of the current instance, replacing the original files or adding new ones.",
             "translations": {
-              "pl": "Zapisuje podpisane dokumenty jako załączniki bieżącego elementu, zastępując oryginalne pliki lub dodając nowe."
+              "pl": "Zapisuje podpisane dokumenty jako załączniki bieżącego elementu, zastępując oryginalne pliki lub dodając nowe.",
+              "de": "Speichert die signierten Dokumente als Anhänge des aktuellen Elements und ersetzt dabei die ursprünglichen Dateien oder fügt neue hinzu."
             }
           }
         },
@@ -165,7 +183,8 @@
           "reason": {
             "default": "Reads the DocuSign connection (client ID, user, private key) to sign in to DocuSign.",
             "translations": {
-              "pl": "Odczytuje połączenie DocuSign (identyfikator klienta, użytkownik, klucz prywatny), aby zalogować się do DocuSign."
+              "pl": "Odczytuje połączenie DocuSign (identyfikator klienta, użytkownik, klucz prywatny), aby zalogować się do DocuSign.",
+              "de": "Liest die DocuSign-Verbindung (Client-ID, Benutzer, privater Schlüssel), um sich bei DocuSign anzumelden."
             }
           }
         },
@@ -173,7 +192,8 @@
           "reason": {
             "default": "Downloads the signed documents from the DocuSign eSignature API.",
             "translations": {
-              "pl": "Pobiera podpisane dokumenty z DocuSign eSignature API."
+              "pl": "Pobiera podpisane dokumenty z DocuSign eSignature API.",
+              "de": "Lädt die signierten Dokumente von der DocuSign eSignature API herunter."
             }
           }
         }
@@ -184,13 +204,15 @@
       "name": {
         "default": "Void envelope",
         "translations": {
-          "pl": "Unieważnij kopertę"
+          "pl": "Unieważnij kopertę",
+          "de": "Umschlag stornieren"
         }
       },
       "description": {
         "default": "Voids the envelope, which cancels signing of the document.",
         "translations": {
-          "pl": "Unieważnia kopertę, co anuluje podpisywanie dokumentu."
+          "pl": "Unieważnia kopertę, co anuluje podpisywanie dokumentu.",
+          "de": "Storniert den Umschlag, wodurch die Signatur des Dokuments abgebrochen wird."
         }
       },
       "assembly": "WebCon.BpsExt.Signing.DocuSign",
@@ -201,7 +223,8 @@
           "reason": {
             "default": "Reads the DocuSign connection (client ID, user, private key) to sign in to DocuSign.",
             "translations": {
-              "pl": "Odczytuje połączenie DocuSign (identyfikator klienta, użytkownik, klucz prywatny), aby zalogować się do DocuSign."
+              "pl": "Odczytuje połączenie DocuSign (identyfikator klienta, użytkownik, klucz prywatny), aby zalogować się do DocuSign.",
+              "de": "Liest die DocuSign-Verbindung (Client-ID, Benutzer, privater Schlüssel), um sich bei DocuSign anzumelden."
             }
           }
         },
@@ -209,7 +232,8 @@
           "reason": {
             "default": "Voids the envelope in the DocuSign eSignature API.",
             "translations": {
-              "pl": "Unieważnia kopertę w DocuSign eSignature API."
+              "pl": "Unieważnia kopertę w DocuSign eSignature API.",
+              "de": "Storniert den Umschlag in der DocuSign eSignature API."
             }
           }
         }
@@ -220,13 +244,15 @@
       "name": {
         "default": "Check status of all documents",
         "translations": {
-          "pl": "Sprawdź status wszystkich dokumentów"
+          "pl": "Sprawdź status wszystkich dokumentów",
+          "de": "Status aller Dokumente prüfen"
         }
       },
       "description": {
         "default": "Checks the status of all documents sent for signing and moves the instances along the success path when the envelope is completed, or along the error path when it is declined or voided.",
         "translations": {
-          "pl": "Sprawdza status wszystkich dokumentów wysłanych do podpisu i przesuwa elementy ścieżką sukcesu, gdy koperta jest zakończona, lub ścieżką błędu, gdy została odrzucona albo unieważniona."
+          "pl": "Sprawdza status wszystkich dokumentów wysłanych do podpisu i przesuwa elementy ścieżką sukcesu, gdy koperta jest zakończona, lub ścieżką błędu, gdy została odrzucona albo unieważniona.",
+          "de": "Prüft den Status aller zur Signatur gesendeten Dokumente und verschiebt die Elemente über den Erfolgspfad, wenn der Umschlag abgeschlossen ist, oder über den Fehlerpfad, wenn er abgelehnt oder storniert wurde."
         }
       },
       "assembly": "WebCon.BpsExt.Signing.DocuSign",
@@ -240,7 +266,8 @@
           "reason": {
             "default": "Reads the DocuSign connection (client ID, user, private key) to sign in to DocuSign.",
             "translations": {
-              "pl": "Odczytuje połączenie DocuSign (identyfikator klienta, użytkownik, klucz prywatny), aby zalogować się do DocuSign."
+              "pl": "Odczytuje połączenie DocuSign (identyfikator klienta, użytkownik, klucz prywatny), aby zalogować się do DocuSign.",
+              "de": "Liest die DocuSign-Verbindung (Client-ID, Benutzer, privater Schlüssel), um sich bei DocuSign anzumelden."
             }
           }
         },
@@ -248,7 +275,8 @@
           "reason": {
             "default": "Downloads envelope status changes from the DocuSign eSignature API.",
             "translations": {
-              "pl": "Pobiera zmiany statusu kopert z DocuSign eSignature API."
+              "pl": "Pobiera zmiany statusu kopert z DocuSign eSignature API.",
+              "de": "Lädt Statusänderungen der Umschläge von der DocuSign eSignature API herunter."
             }
           }
         },
@@ -256,7 +284,8 @@
           "reason": {
             "default": "Reads the instances waiting in the configured step and their envelope IDs from the WFElements table.",
             "translations": {
-              "pl": "Odczytuje z tabeli WFElements elementy oczekujące w skonfigurowanym kroku oraz identyfikatory ich kopert."
+              "pl": "Odczytuje z tabeli WFElements elementy oczekujące w skonfigurowanym kroku oraz identyfikatory ich kopert.",
+              "de": "Liest die im konfigurierten Schritt wartenden Elemente und die IDs ihrer Umschläge aus der Tabelle WFElements."
             }
           }
         },
@@ -264,7 +293,8 @@
           "reason": {
             "default": "Runs as a recurrent action without a user, so it reads instances and moves them along the success or error path without permission checks.",
             "translations": {
-              "pl": "Działa jako akcja cykliczna bez kontekstu użytkownika, dlatego odczytuje elementy i przesuwa je ścieżką sukcesu lub błędu bez sprawdzania uprawnień."
+              "pl": "Działa jako akcja cykliczna bez kontekstu użytkownika, dlatego odczytuje elementy i przesuwa je ścieżką sukcesu lub błędu bez sprawdzania uprawnień.",
+              "de": "Wird als zyklische Aktion ohne Benutzer ausgeführt und liest daher Elemente und verschiebt sie ohne Berechtigungsprüfung über den Erfolgs- oder Fehlerpfad."
             }
           }
         }
@@ -275,13 +305,15 @@
       "name": {
         "default": "Check document status",
         "translations": {
-          "pl": "Sprawdź status dokumentu"
+          "pl": "Sprawdź status dokumentu",
+          "de": "Dokumentstatus prüfen"
         }
       },
       "description": {
         "default": "Checks the current status of the document sent for signing.",
         "translations": {
-          "pl": "Sprawdza bieżący status dokumentu wysłanego do podpisu."
+          "pl": "Sprawdza bieżący status dokumentu wysłanego do podpisu.",
+          "de": "Prüft den aktuellen Status des zur Signatur gesendeten Dokuments."
         }
       },
       "assembly": "WebCon.BpsExt.Signing.DocuSign",
@@ -292,7 +324,8 @@
           "reason": {
             "default": "Reads the DocuSign connection (client ID, user, private key) to sign in to DocuSign.",
             "translations": {
-              "pl": "Odczytuje połączenie DocuSign (identyfikator klienta, użytkownik, klucz prywatny), aby zalogować się do DocuSign."
+              "pl": "Odczytuje połączenie DocuSign (identyfikator klienta, użytkownik, klucz prywatny), aby zalogować się do DocuSign.",
+              "de": "Liest die DocuSign-Verbindung (Client-ID, Benutzer, privater Schlüssel), um sich bei DocuSign anzumelden."
             }
           }
         },
@@ -300,7 +333,8 @@
           "reason": {
             "default": "Downloads the envelope status from the DocuSign eSignature API.",
             "translations": {
-              "pl": "Pobiera status koperty z DocuSign eSignature API."
+              "pl": "Pobiera status koperty z DocuSign eSignature API.",
+              "de": "Lädt den Umschlagstatus von der DocuSign eSignature API herunter."
             }
           }
         }
@@ -311,13 +345,15 @@
       "name": {
         "default": "Send envelope",
         "translations": {
-          "pl": "Wyślij kopertę"
+          "pl": "Wyślij kopertę",
+          "de": "Umschlag senden"
         }
       },
       "description": {
         "default": "Sends the selected documents for signing in DocuSign.",
         "translations": {
-          "pl": "Wysyła wybrane dokumenty do podpisu w DocuSign."
+          "pl": "Wysyła wybrane dokumenty do podpisu w DocuSign.",
+          "de": "Sendet die ausgewählten Dokumente zur Signatur in DocuSign."
         }
       },
       "assembly": "WebCon.BpsExt.Signing.DocuSign",
@@ -329,7 +365,8 @@
           "reason": {
             "default": "Reads the DocuSign connection (client ID, user, private key) to sign in to DocuSign.",
             "translations": {
-              "pl": "Odczytuje połączenie DocuSign (identyfikator klienta, użytkownik, klucz prywatny), aby zalogować się do DocuSign."
+              "pl": "Odczytuje połączenie DocuSign (identyfikator klienta, użytkownik, klucz prywatny), aby zalogować się do DocuSign.",
+              "de": "Liest die DocuSign-Verbindung (Client-ID, Benutzer, privater Schlüssel), um sich bei DocuSign anzumelden."
             }
           }
         },
@@ -337,7 +374,8 @@
           "reason": {
             "default": "Sends the documents and the signers to the DocuSign eSignature API.",
             "translations": {
-              "pl": "Wysyła dokumenty i dane osób podpisujących do DocuSign eSignature API."
+              "pl": "Wysyła dokumenty i dane osób podpisujących do DocuSign eSignature API.",
+              "de": "Sendet die Dokumente und die Daten der Unterzeichnenden an die DocuSign eSignature API."
             }
           }
         },
@@ -345,7 +383,8 @@
           "reason": {
             "default": "Runs the configured SQL query that selects the attachments to send, when attachments are selected by SQL query.",
             "translations": {
-              "pl": "Wykonuje skonfigurowane zapytanie SQL wybierające załączniki do wysłania, gdy załączniki są wybierane zapytaniem SQL."
+              "pl": "Wykonuje skonfigurowane zapytanie SQL wybierające załączniki do wysłania, gdy załączniki są wybierane zapytaniem SQL.",
+              "de": "Führt die konfigurierte SQL-Abfrage aus, die die zu sendenden Anhänge auswählt, wenn Anhänge per SQL-Abfrage ausgewählt werden."
             }
           }
         }
